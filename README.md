@@ -68,6 +68,7 @@ A complete small pack is in [examples/debug-strip](examples/debug-strip): it dra
 | `absorption` | extra hearts, 1 is ten hearts |
 | `riding`, `burning`, `underwater`, `sneaking`, `sprinting`, `flying` | 0 or 1 |
 | `effect potion.poison, 20` | level of the effect, 0 without it |
+| `effect.time potion.poison, 20` | seconds of the effect left |
 | `held minecraft:diamond` | 1 when the item is in the hand |
 | `wearing mod:item, ...` | number of listed items in the armor slots |
 | `bauble mod:item, ...` | number of listed items in the bauble slots |
@@ -84,7 +85,7 @@ A complete small pack is in [examples/debug-strip](examples/debug-strip): it dra
 
 `field` and `player.data` read values that have no source of their own, so a new idea does not need a new version of the mod.
 
-Many mods do not mark their bosses as bosses. Such a boss is found only by its id and only if it has at least 100 health (Knight Phantoms are the exception), so ordinary mobs stay invisible.
+Many mods do not mark their bosses as bosses. Such a boss is found only by its id and only if it has at least 100 health (Knight Phantoms are the exception) and is not behind a wall, so ordinary mobs stay invisible.
 
 ## Recipes
 
@@ -103,10 +104,22 @@ rsSunScorned = effect potion.sunscorned
 rsWarpFog    = field thaumcraft.client.lib.RenderEventHandler:fogDuration
 rsWarpPulse  = field thaumcraft.client.lib.ClientTickEventsFML:warpVignette
 
+# Golden apple: fades out in the last 5 seconds with clamp(rsFireTime / 5.0, 0.0, 1.0)
+rsFireTime   = effect.time potion.fireResistance
+rsRegen      = effect potion.regeneration
+rsAbsorption = absorption
+
 # DivineRPG
 rsArcana     = field net.divinerpg.client.ArcanaRenderer:value   # 0..200
 rsKarot      = boss.near divinerpg.Karot
 ```
+
+## Fair play
+
+- A pack gets numbers and can only draw with them. It cannot press keys, send packets, change the game or write files.
+- The mod adds no packets and changes no game data.
+- Only data the client already has is used.
+- `field` and `player.data` read fields of mods and never call their methods. Classes of Minecraft, Forge and Java, worlds, entities and tiles are closed, so a pack cannot reach players, mobs, ores or chests through them.
 
 ## Commands
 
