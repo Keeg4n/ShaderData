@@ -11,13 +11,14 @@ The pack itself lists the values it needs in `shaders/data.txt`. A new effect is
 - **Client only.** The server does not need it.
 - **Read only.** It changes nothing in the game and sends nothing to the server.
 - **Idle by default.** Without `data.txt` in the pack, or without ShadersModCore, it does nothing.
-- **Not a radar.** Mobs and blocks around the player are not available, only bosses within 64 blocks.
+- **Not a radar.** Mobs and blocks around the player are not available, only bosses within 64 blocks and the block the player stands on or in.
 
 ## Requirements
 
 - Minecraft 1.7.10, Forge 10.13.4.1614, Java 8
 - ShadersModCore 2.3.31
 - Thaumcraft 4.2.3.5 is optional, it adds the `warp` and `research` sources
+- Baubles 1.0.1.10 is optional, it adds the `bauble` source
 
 Put the jar into the `mods` folder.
 
@@ -63,26 +64,60 @@ A complete small pack is in [examples/debug-strip](examples/debug-strip): it dra
 | `light.sky`, `light.block` | light at the player, 0..1 |
 | `health`, `food`, `air`, `armor` | share of the full bar |
 | `level`, `height` | experience level, Y coordinate |
-| `burning`, `underwater`, `sneaking`, `sprinting`, `flying` | 0 or 1 |
+| `hurt` | 1 right after a hit, then down to 0 |
+| `absorption` | extra hearts, 1 is ten hearts |
+| `riding`, `burning`, `underwater`, `sneaking`, `sprinting`, `flying` | 0 or 1 |
 | `effect potion.poison, 20` | level of the effect, 0 without it |
 | `held minecraft:diamond` | 1 when the item is in the hand |
 | `wearing mod:item, ...` | number of listed items in the armor slots |
+| `bauble mod:item, ...` | number of listed items in the bauble slots |
+| `standing mod:block, ...` | 1 when the player stands on the block |
+| `inside mod:block, ...` | 1 when the feet are in the block |
 | `achievement id, id` | share of the listed achievements that are unlocked |
 | `stat id` | value of a statistic |
-| `boss.near`, `boss.health` | closeness and health of a boss, optionally by entity id: `TwilightForest.Naga` |
+| `boss.near`, `boss.health` | closeness and health of the nearest boss, optionally by entity id: `boss.near TwilightForest.Naga` |
+| `boss.data N id, ...` | synchronized number N of the boss: phases and timers |
 | `warp`, `warp.temporary` | Thaumcraft warp |
 | `research KEY, ...` | share of completed Thaumcraft research |
+| `field package.Class:field.field` | a number or a flag any mod keeps in a static field |
+| `player.data id:field.field` | the same from the data a mod attached to the player |
+
+`field` and `player.data` read values that have no source of their own, so a new idea does not need a new version of the mod.
+
+Many mods do not mark their bosses as bosses. Such a boss is found only by its id and only if it has at least 100 health (Knight Phantoms are the exception), so ordinary mobs stay invisible.
+
+## Recipes
+
+```
+# Botania: the Gaia Guardian
+rsGaia       = boss.near Botania.botania:doppleganger | smooth 2
+rsGaiaHealth = boss.health Botania.botania:doppleganger
+rsGaiaShield = boss.data 20 Botania.botania:doppleganger   # ticks of invulnerability left
+rsGaiaHard   = boss.data 27 Botania.botania:doppleganger   # 1 in the hard mode
+rsTiara      = bauble Botania:flightTiara
+
+# Thaumcraft
+rsFluxTaint  = effect potion.fluxtaint
+rsDeathGaze  = effect potion.deathgaze
+rsSunScorned = effect potion.sunscorned
+rsWarpFog    = field thaumcraft.client.lib.RenderEventHandler:fogDuration
+rsWarpPulse  = field thaumcraft.client.lib.ClientTickEventsFML:warpVignette
+
+# DivineRPG
+rsArcana     = field net.divinerpg.client.ArcanaRenderer:value   # 0..200
+rsKarot      = boss.near divinerpg.Karot
+```
 
 ## Commands
 
-- `/shaderdata` - dimension, biome, held item and all values the pack gets now
+- `/shaderdata` - dimension, biome, held item, the nearest marked boss and all values the pack gets now
 - `/shaderdata achievements` - ids of all achievements
 
 A wrong line in `data.txt` is skipped, the reason is in the log.
 
 ## Building
 
-Put `Thaumcraft-1.7.10-4.2.3.5.jar` into `libs` (it is needed only to compile and is not included), then:
+Put `Thaumcraft-1.7.10-4.2.3.5.jar` and `Baubles-1.7.10-1.0.1.10.jar` into `libs` (they are needed only to compile and are not included), then:
 
 ```
 ./gradlew build
