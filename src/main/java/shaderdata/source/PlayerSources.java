@@ -1,6 +1,7 @@
 package shaderdata.source;
 
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
@@ -14,6 +15,7 @@ import net.minecraft.util.MathHelper;
 final class PlayerSources {
     private static final float FULL_BAR = 20F;
     private static final float FULL_AIR = 300F;
+    private static final float TICKS = 20F;
 
     private PlayerSources() {
     }
@@ -33,23 +35,24 @@ final class PlayerSources {
         catalog.addPlain("sneaking", player -> SourceCatalog.flag(player.isSneaking()));
         catalog.addPlain("sprinting", player -> SourceCatalog.flag(player.isSprinting()));
         catalog.addPlain("flying", player -> SourceCatalog.flag(player.capabilities.isFlying));
-        catalog.add("effect", PlayerSources::effect);
+        catalog.add("effect", arguments -> strongest(arguments, effect -> effect.getAmplifier() + 1));
+        catalog.add("effect.time", arguments -> strongest(arguments, effect -> effect.getDuration() / TICKS));
         catalog.add("held", PlayerSources::held);
         catalog.add("wearing", PlayerSources::wearing);
         catalog.add("standing", arguments -> blockAt(arguments, -0.2));
         catalog.add("inside", arguments -> blockAt(arguments, 0.1));
     }
 
-    /** Level of the strongest of the effects, 0 without them. Takes ids and names like "potion.poison". */
-    private static Source effect(String arguments) {
+    /** The highest value among the active effects of the list, 0 without them. Takes ids and names like "potion.poison". */
+    private static Source strongest(String arguments, ToDoubleFunction<PotionEffect> value) {
         Set<String> wanted = SourceCatalog.list(arguments);
         return player -> {
-            int level = 0;
+            double highest = 0;
             for (Object entry : player.getActivePotionEffects()) {
                 PotionEffect effect = (PotionEffect) entry;
-                if (isWanted(effect, wanted)) level = Math.max(level, effect.getAmplifier() + 1);
+                if (isWanted(effect, wanted)) highest = Math.max(highest, value.applyAsDouble(effect));
             }
-            return level;
+            return (float) highest;
         };
     }
 
