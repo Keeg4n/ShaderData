@@ -1,0 +1,17 @@
+# Draws every value as a grey cell of a strip in the middle of the screen: black is 0, white is 10
+d0 = present
+d1 = dimension 7
+d2 = biome Dense Twilight Forest
+d3 = achievement TwilightForest17
+d4 = achievement TwilightForest17, TwilightForest18
+d5 = achievement TwilightForest17 | smooth 8
+d6 = achievement TwilightForest17 | since
+d7 = time
+d8 = sun.y
+d9 = health
+d10 = held minecraft:diamond
+d11 = effect potion.poison
+d12 = warp
+d13 = research NITOR
+d14 = biomeType FOREST
+d15 = mod Botania
