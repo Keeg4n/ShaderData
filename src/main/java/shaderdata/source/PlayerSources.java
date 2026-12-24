@@ -1,12 +1,14 @@
 package shaderdata.source;
 
 import java.util.Set;
+import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.MathHelper;
 
 /** State of the player and what the player holds and wears. */
 final class PlayerSources {
@@ -23,6 +25,9 @@ final class PlayerSources {
         catalog.addPlain("armor", player -> player.getTotalArmorValue() / FULL_BAR);
         catalog.addPlain("level", player -> player.experienceLevel);
         catalog.addPlain("height", player -> (float) player.posY);
+        catalog.addPlain("hurt", player -> player.maxHurtTime == 0 ? 0F : (float) player.hurtTime / player.maxHurtTime);
+        catalog.addPlain("absorption", player -> player.getAbsorptionAmount() / FULL_BAR);
+        catalog.addPlain("riding", player -> SourceCatalog.flag(player.isRiding()));
         catalog.addPlain("burning", player -> SourceCatalog.flag(player.isBurning()));
         catalog.addPlain("underwater", player -> SourceCatalog.flag(player.isInsideOfMaterial(Material.water)));
         catalog.addPlain("sneaking", player -> SourceCatalog.flag(player.isSneaking()));
@@ -31,6 +36,8 @@ final class PlayerSources {
         catalog.add("effect", PlayerSources::effect);
         catalog.add("held", PlayerSources::held);
         catalog.add("wearing", PlayerSources::wearing);
+        catalog.add("standing", arguments -> blockAt(arguments, -0.2));
+        catalog.add("inside", arguments -> blockAt(arguments, 0.1));
     }
 
     /** Level of the strongest of the effects, 0 without them. Takes ids and names like "potion.poison". */
@@ -68,7 +75,18 @@ final class PlayerSources {
         };
     }
 
-    private static boolean isAny(ItemStack stack, Set<String> items) {
+    /** Only the block the player touches, blocks around are not available on purpose. */
+    private static Source blockAt(String arguments, double aboveFeet) {
+        Set<String> blocks = SourceCatalog.list(arguments);
+        return player -> {
+            int x = MathHelper.floor_double(player.posX);
+            int y = MathHelper.floor_double(player.boundingBox.minY + aboveFeet);
+            int z = MathHelper.floor_double(player.posZ);
+            return SourceCatalog.flag(blocks.contains(Block.blockRegistry.getNameForObject(player.worldObj.getBlock(x, y, z))));
+        };
+    }
+
+    static boolean isAny(ItemStack stack, Set<String> items) {
         return stack != null && items.contains(Item.itemRegistry.getNameForObject(stack.getItem()));
     }
 }
