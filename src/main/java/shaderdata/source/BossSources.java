@@ -12,7 +12,7 @@ import net.minecraft.entity.player.EntityPlayer;
 /** Bosses only: a source for any mob or block would turn a shader pack into a radar. */
 public final class BossSources {
     private static final float RANGE = 64F;
-    /** Many mods do not mark their bosses, so a pack may name one by id. Weaker mobs are refused. */
+    /** Many mods do not mark their bosses, so a pack may name one by id. Weaker mobs and those behind walls are refused. */
     private static final float UNMARKED_BOSS_HEALTH = 100F;
     /** The only boss of a progression chain in the pack that is both unmarked and weak. */
     private static final String KNIGHT_PHANTOM = "TwilightForest.Knight Phantom";
@@ -46,7 +46,7 @@ public final class BossSources {
         EntityLivingBase nearest = null;
         float distance = RANGE;
         for (Object entry : player.worldObj.loadedEntityList) {
-            if (!(entry instanceof EntityLivingBase) || !isWanted((EntityLivingBase) entry, ids)) continue;
+            if (!(entry instanceof EntityLivingBase) || !isWanted(player, (EntityLivingBase) entry, ids)) continue;
             float away = player.getDistanceToEntity((EntityLivingBase) entry);
             if (away < distance) {
                 nearest = (EntityLivingBase) entry;
@@ -56,14 +56,14 @@ public final class BossSources {
         return nearest;
     }
 
-    private static boolean isWanted(EntityLivingBase entity, Set<String> ids) {
+    private static boolean isWanted(EntityPlayer player, EntityLivingBase entity, Set<String> ids) {
         if (ids.isEmpty()) return entity instanceof IBossDisplayData;
         String id = EntityList.getEntityString(entity);
-        return id != null && ids.contains(id) && isBoss(entity, id);
+        return id != null && ids.contains(id) && (entity instanceof IBossDisplayData || isUnmarkedBoss(entity, id) && player.canEntityBeSeen(entity));
     }
 
-    private static boolean isBoss(EntityLivingBase entity, String id) {
-        return entity instanceof IBossDisplayData || entity.getMaxHealth() >= UNMARKED_BOSS_HEALTH || id.equals(KNIGHT_PHANTOM);
+    private static boolean isUnmarkedBoss(EntityLivingBase entity, String id) {
+        return entity.getMaxHealth() >= UNMARKED_BOSS_HEALTH || id.equals(KNIGHT_PHANTOM);
     }
 
     private static float watched(EntityLivingBase boss, int index) {
