@@ -23,6 +23,8 @@ public final class SourceCatalog {
         PlayerSources.register(catalog);
         ProgressSources.register(catalog);
         BossSources.register(catalog);
+        ModDataSources.register(catalog);
+        if (Loader.isModLoaded("Baubles")) BaublesSources.register(catalog);
         if (Loader.isModLoaded("Thaumcraft")) ThaumcraftSources.register(catalog);
         return catalog;
     }
