@@ -1,0 +1,1 @@
+[{"modid": "shaderdata", "name": "Shader Data", "version": "${version}", "mcversion": "${mcversion}", "description": "Hands game data to shader packs", "authorList": ["Keeg4n"]}]
